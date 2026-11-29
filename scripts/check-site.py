@@ -20,7 +20,12 @@ class Document(HTMLParser):
         self.jsonld = False
         self.json_text = []
         self.description = False
-        self.feed(path.read_text())
+        self.in_title = False
+        self.is_article = False
+        self.tables = []
+        self.in_caption = False
+        self.title = ''
+        self.feed(path.read_text(encoding='utf-8'))
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -32,6 +37,18 @@ class Document(HTMLParser):
                 errors.append(f'{self.path}: duplicate id {attrs["id"]}')
             self.ids.add(attrs['id'])
         self.h1s += tag == 'h1'
+        if tag == 'title':
+            self.in_title = True
+        if tag == 'article' and 'post-content' in attrs.get('class', '').split():
+            self.is_article = True
+        if tag in ('pre', 'table') and attrs.get('tabindex') != '0':
+            errors.append(f'{self.path}: {tag} must be keyboard-scrollable')
+        if tag == 'table':
+            self.tables.append('')
+        if tag == 'caption' and self.tables:
+            self.in_caption = True
+        if tag == 'th' and attrs.get('scope') not in ('col', 'row', 'colgroup', 'rowgroup'):
+            errors.append(f'{self.path}: table header needs a valid scope')
         for attr in ('href', 'src'):
             if attr in attrs:
                 self.links.append(attrs[attr])
@@ -43,10 +60,20 @@ class Document(HTMLParser):
             self.description = bool(attrs.get('content'))
 
     def handle_data(self, data):
+        if self.in_caption:
+            self.tables[-1] += data
+        if self.in_title:
+            self.title += data
         if self.jsonld:
             self.json_text.append(data)
 
     def handle_endtag(self, tag):
+        if tag == 'title':
+            self.in_title = False
+        if tag == 'caption':
+            self.in_caption = False
+        if tag == 'table' and self.tables and not self.tables.pop().strip():
+            errors.append(f'{self.path}: table needs a descriptive caption')
         if tag == 'script' and self.jsonld:
             try:
                 json.loads(''.join(self.json_text))
@@ -57,6 +84,8 @@ class Document(HTMLParser):
 
 docs = {p: Document(p) for p in root.rglob('*.html')}
 for path, doc in docs.items():
+    if not 0 < len(doc.title.strip()) <= 70:
+        errors.append(f'{path}: expected a title of 1 to 70 characters: {doc.title!r}')
     if doc.h1s != 1:
         errors.append(f'{path}: expected one h1, got {doc.h1s}')
     if not doc.description or len(doc.canonicals) != 1:
@@ -89,7 +118,11 @@ for path, doc in docs.items():
         elif parsed.fragment and target in docs and unquote(parsed.fragment) not in docs[target].ids:
             errors.append(f'{path.relative_to(root)}: missing fragment {link}')
 
-for preserved in ['index.html', 'blog/index.html', '404.html']:
+for preserved in [
+    'index.html', 'blog/index.html', '404.html', 'about/index.html',
+    'archive/index.html', 'projects/index.html', 'tags/index.html',
+    'CNAME', 'assets/favicon.svg', 'assets/profile.png', 'imgs/github.svg', 'imgs/linkedin.svg',
+]:
     if not (root / preserved).is_file():
         errors.append(f'Missing existing URL: {preserved}')
 for name in ['atom.xml', 'sitemap.xml']:
@@ -100,9 +133,19 @@ for name in ['atom.xml', 'sitemap.xml']:
                 errors.append(f'{name}: malformed URL {element.text}')
 feed = ET.parse(root / 'atom.xml')
 ns = {'a': 'http://www.w3.org/2005/Atom'}
-if not feed.findall('a:entry', ns):
-    errors.append('Existing post missing from Atom feed')
-for name in ['README.md', 'Gemfile', 'package.json', 'scripts', 'node_modules', 'vendor']:
+entries = feed.findall('a:entry', ns)
+posts = {path for path, doc in docs.items() if doc.is_article}
+if posts and not entries:
+    errors.append('Published articles are missing from the Atom feed')
+for entry in entries:
+    post_url = entry.findtext('a:id', namespaces=ns) or ''
+    post_path = unquote(urlsplit(post_url).path).removeprefix(base)
+    target = (root / post_path.lstrip('/')).resolve()
+    if target.is_dir():
+        target /= 'index.html'
+    if target not in posts:
+        errors.append(f'Atom entry does not resolve to a published article: {post_url}')
+for name in ['README.md', 'Gemfile', 'package.json', 'scripts', 'node_modules', 'vendor', 'prompt.md', 'LICENSE-KLISE.md']:
     if (root / name).exists():
         errors.append(f'Development files leaked into output: {name}')
 if errors:

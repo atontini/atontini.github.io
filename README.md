@@ -1,6 +1,6 @@
 # Andrea Tontini’s website
 
-A lightweight software engineering portfolio and technical blog at <https://atontini.github.io/>. Built with Jekyll 3.10 and the GitHub Pages gem, Liquid, plain CSS, and a small theme preference script. No runtime framework, web fonts, or third-party scripts.
+Andrea Tontini’s technical blog and personal site at <https://atontini.github.io/>. Built with Jekyll 3.10 and the GitHub Pages gem, Liquid, plain CSS, and a small theme preference script. No runtime framework, web fonts, or third-party scripts.
 
 ## Development
 
@@ -12,34 +12,36 @@ bundle install
 bundle exec jekyll serve
 ```
 
-Open <http://localhost:4000>. The theme follows the operating system by default; the header selector saves an explicit light or dark choice locally. Selecting System clears the saved override. Without JavaScript, system themes and all content/navigation remain available.
+Open <http://localhost:4000>. The theme follows the operating system by default. The header selector saves an explicit light or dark choice locally. Selecting System clears the saved override. Without JavaScript, system themes and all content/navigation remain available.
 
 ## Structure
 
-- `_config.yml`: site identity, URLs, supported plugins, and post defaults.
-- `_data/`: navigation, professional profiles, featured projects, and technical interests.
-- `_includes/` and `_layouts/`: shared navigation, metadata, footer, post list, and page/article templates.
-- `_posts/`: dated Markdown articles; `blog.html` generates the published post list at `/blog/`.
-- `public/css/site.css` and `public/js/script.js`: theme, layout, and behavior.
-- `assets/`: favicon and social preview; `imgs/` retains existing public SVG URLs.
-- `scripts/`: output validation and browser/accessibility checks; never published.
+- `index.html` lists articles newest first. The Pages-supported `jekyll-paginate` plugin creates `/page/2/` and subsequent pages when there are more than ten articles.
+- `archive.html` groups articles by year. `tags.html` indexes post tags. `blog.html` retains the published `/blog/` route.
+- `about.html` and `projects.html` hold the profile and selected projects. Edit navigation, social links, and project entries in `_data/`.
+- `_config.yml`, `_layouts/`, and `_includes/` define site metadata and shared Liquid templates.
+- `public/css/site.css` contains the Klisé palette, reading column, reusable post rows, and responsive styles. `public/js/script.js` handles explicit theme preferences.
+- `assets/` contains the favicon, social preview, and local copy of the [author’s GitHub avatar](https://github.com/atontini). `imgs/` keeps existing public SVG URLs.
+- `scripts/` contains post-build checks. Jekyll excludes it from publication.
+
+The site uses a local adaptation of [Klisé at revision 35f18a3](https://github.com/piharpi/jekyll-klise/tree/35f18a3bdf1250273968c617cb01dae2ba3cff8c). Its centered author block, narrow reading column, dated list rows, year archive, and tag index are adapted to the Pages-supported Jekyll 3.10 stack. Upstream targets Jekyll 4.4 and includes optional tooling. The local adaptation uses system fonts, a wrapping navigation bar, and an accessible native theme selector. See [LICENSE-KLISE.md](LICENSE-KLISE.md) for the MIT notice.
 
 ## Build and validate
 
 ```sh
 JEKYLL_ENV=production bundle exec jekyll build --safe --trace
-python3 scripts/check-site.py
-# Optional local quality checks; Node 24 LTS and Python 3 are required.
+# Node 24 LTS and Python 3 are required.
 # With nvm installed, use the same Node major as CI:
 nvm install
 nvm use
 npm ci --legacy-peer-deps
 npx --no-install playwright install --with-deps chromium
 npm run check:html
+npm run check:links
 npm test
 ```
 
-The Python check validates local links, fragment targets, metadata, feed/sitemap XML, preserved public URLs, and development-file exclusions. Browser checks start and stop their own local server. They cover four viewport widths, light/dark accessibility with axe, theme persistence, keyboard use, reduced motion, long code/tables, disabled JavaScript, and blocked storage. Automated checks supplement manual review; they do not establish complete WCAG conformance or real-world Core Web Vitals.
+The Python check validates local links, fragment targets, metadata, feed/sitemap XML, preserved public URLs, and development-file exclusions. On Windows, use `npx --no-install playwright install chromium` for the browser installation. Browser checks start and stop their own local server. They cover four viewport widths, light/dark accessibility with axe, theme persistence, keyboard use, reduced motion, long code/tables, disabled JavaScript, and blocked storage. Automated checks supplement manual review; they do not establish complete WCAG conformance or real-world Core Web Vitals.
 
 CI uses Node 24 LTS from `.nvmrc` and an explicit `ubuntu-24.04` runner.
 Playwright 1.56.1 supports that Ubuntu release; the moving `ubuntu-latest`
@@ -80,7 +82,7 @@ File conventions follow the official documentation for
 
 ### Publishing articles
 
-Add featured projects in `_data/projects.yml` with `name`, `category`, `description`, `technologies` (a list), and `url`. Verify each public repository before describing it; identify forks and avoid implying authorship or results the source does not establish. Profile and navigation links have their own data files. The homepage leads with selected projects and recent writing, followed by a short biography, technical interests, and contact links. Technical interests are grouped in `_data/interests.yml`.
+Add featured projects in `_data/projects.yml` with `name`, `category`, `description`, `technologies` (a list), and `url`. Verify each public repository before describing it. Identify forks and attribute contributions accurately.
 
 Create `_posts/YYYY-MM-DD-short-title.md`:
 
@@ -90,18 +92,23 @@ title: A descriptive article title
 description: A short, accurate summary for search and sharing.
 date: 2026-10-18 12:00:00 +0200
 categories: [embedded, linux]
+tags: [firmware]
 ---
 ```
 
-Write Markdown below the front matter. Use fenced code blocks with a language, descriptive image alt text, and headings beginning at `##`. Give images explicit dimensions to reserve space. For wide tables or code, use `tabindex="0"` on the table or `<pre>` when keyboard scrolling is needed; provide a caption for tables. Use real publication dates. Future-dated posts are excluded by Jekyll. Optional per-post `image` overrides the default social preview.
+Start body headings at `##`. Prefer article titles under 50 characters and keep rendered HTML titles at 70 characters or fewer. Set a real publication date and a short description. Future-dated posts are excluded. Use descriptive alt text and explicit dimensions for content images. The optional `image` field overrides the default social preview.
 
-Post URLs retain `permalink: pretty`, including category segments. Do not change an existing post’s filename, date, or categories without an explicit redirect plan. `/blog/` (also served as `/blog` by Pages), `/atom.xml`, `/404.html`, and existing profile image URLs are retained. The original Jekyll welcome post remains published without edits.
+Use fenced code blocks with a language for Rouge highlighting. The article layout makes standard rendered code blocks keyboard-focusable. For tables, use HTML with `tabindex="0"` on the table, a descriptive `caption`, and `scope` on header cells. Avoid Markdown table alignment and inline CSS.
+
+For long articles, add a collapsible contents list using the Kramdown template demonstrated in the TokenSave post. Start the generated list with `- Contents` and apply `{:toc}` on the next line inside `<details markdown="1">` after its summary.
+
+Post URLs use `permalink: pretty`, including category segments. Keep existing post filenames, dates, and categories unless there is an explicit redirect plan. `/blog/`, `/atom.xml`, `/sitemap.xml`, `/404.html`, and existing asset URLs remain available.
 
 ## Deployment
 
-Work and push directly to `gh-pages` after validation. GitHub Pages builds the branch using its supported Jekyll plugins; `.github/workflows/check.yml` independently checks the build, HTML, links, accessibility, and browser behavior with read-only permissions. It does not replace the existing Pages deployment or change its settings. `CNAME` is preserved. Check the repository’s Pages deployment status after pushing.
+Validate locally before publishing through `gh-pages`. GitHub Pages builds the branch using its supported Jekyll plugins; `.github/workflows/check.yml` independently checks the build, HTML, links, accessibility, and browser behavior with read-only permissions. It does not replace the existing Pages deployment or change its settings. `CNAME` is preserved. Check the repository’s Pages deployment status after pushing.
 
-The `github-pages` dependency pins the supported Jekyll/plugin family. Run `bundle update` deliberately, review compatibility and the lockfile, then repeat the checks. The unused Minima theme and redundant direct Jekyll dependencies were removed from the Gemfile; GitHub Pages still brings its supported dependency set transitively.
+The `github-pages` dependency pins the supported Jekyll/plugin family. Run `bundle update` deliberately, review compatibility and the lockfile, then repeat the checks. `Gemfile.lock` pins the Ruby dependencies. `jekyll-paginate` is already in the Pages bundle. `package-lock.json` pins the validation tools. Use `npm ci --legacy-peer-deps` to install them.
 
 The original site used Poole/Lanyon by Mark Otto; its MIT notice is retained in `LICENSE.md`.
 

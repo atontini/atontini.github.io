@@ -24,7 +24,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - run: bundle exec jekyll build --safe --trace
+      - name: Build with GitHub Pages dependencies in safe mode
+        run: bundle exec jekyll build --safe --trace
         env:
           JEKYLL_ENV: production
       - run: npm ci --legacy-peer-deps

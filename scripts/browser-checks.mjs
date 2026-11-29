@@ -7,8 +7,10 @@ import AxeBuilder from '@axe-core/playwright';
 
 const port = 4173;
 const base = `http://127.0.0.1:${port}`;
-const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', '_site'], { stdio: 'ignore' });
+const server = spawn('python', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', '_site'], { stdio: 'ignore' });
 let browser;
+let serverError;
+server.on('error', error => { serverError = error; });
 const pages = [];
 async function findPages(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -19,6 +21,7 @@ async function findPages(dir) {
 }
 try {
   for (let attempt = 0; attempt < 50; attempt++) {
+    if (serverError) throw serverError;
     try { if ((await fetch(base)).ok) break; } catch {}
     await new Promise(resolve => setTimeout(resolve, 100));
     if (attempt === 49) throw new Error('Preview server did not start');
@@ -42,6 +45,21 @@ try {
         assert.deepEqual(result.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })), [], `Accessibility: ${url}, ${width}, ${colorScheme}`);
       }
     }
+  }
+  await page.goto(base);
+  const mainNav = page.getByRole('navigation', { name: 'Main navigation' });
+  for (const [name, destination] of [['Archive', '/archive/'], ['Tags', '/tags/'], ['About', '/about/'], ['Projects', '/projects/'], ['Home', '/']]) {
+    await mainNav.getByRole('link', { name, exact: true }).click();
+    assert.equal(new URL(page.url()).pathname, destination);
+    assert.equal(await mainNav.getByRole('link', { name, exact: true }).getAttribute('aria-current'), 'page');
+  }
+  const homePosts = await page.locator('.post-item-title a').evaluateAll(links => links.map(link => link.href));
+  await mainNav.getByRole('link', { name: 'Archive', exact: true }).click();
+  const archivePosts = await page.locator('.post-item-title a').evaluateAll(links => links.map(link => link.href));
+  assert.deepEqual(homePosts, archivePosts.slice(0, 10));
+  if (homePosts.length) {
+    await page.goto(homePosts[0]);
+    assert.equal(await page.locator('article.post-content h1').count(), 1);
   }
   await page.goto(base);
   for (const theme of ['dark', 'light']) {
@@ -68,19 +86,21 @@ try {
   assert.equal(await page.locator('#theme').inputValue(), 'light');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
-  const card = page.locator('.project-card').first();
-  await card.hover();
-  assert.equal(await card.evaluate(el => getComputedStyle(el).transform), 'none');
+  assert.equal(await page.locator('.author-avatar').evaluate(el => getComputedStyle(el).animationName), 'none');
 
-  // Long unbroken code and wide table content must scroll locally on phones.
-  await page.goto(base + (pages.find(url => url.includes('engineering-tokensave')) ?? '/'));
+  // Isolate synthetic overflow from any published article and its markup.
+  await page.goto(base + '/about/');
   await page.setViewportSize({ width: 320, height: 800 });
   await page.locator('.prose').evaluate(el => {
-    el.insertAdjacentHTML('beforeend', `<pre tabindex="0"><code>${'long_identifier_'.repeat(80)}</code></pre><table tabindex="0"><caption>Overflow check</caption><thead><tr><th scope="col">${'wide_column_'.repeat(30)}</th></tr></thead><tbody><tr><td>Value</td></tr></tbody></table>`);
+    el.insertAdjacentHTML('beforeend', `<pre id="fixture-code" tabindex="0"><code>${'long_identifier_'.repeat(80)}</code></pre><table id="fixture-table" tabindex="0"><caption>Overflow check</caption><thead><tr><th scope="col">${'wide_column_'.repeat(30)}</th></tr></thead><tbody><tr><td>Value</td></tr></tbody></table>`);
   });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  for (const selector of ['.prose > pre[tabindex]', '.prose table']) {
-    assert.equal(await page.locator(selector).last().evaluate(el => el.scrollWidth > el.clientWidth), true);
+  for (const selector of ['#fixture-code', '#fixture-table']) {
+    const scroller = page.locator(selector);
+    assert.equal(await scroller.evaluate(el => el.scrollWidth > el.clientWidth), true);
+    await scroller.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(id => document.querySelector(id).scrollLeft > 0, selector);
   }
   const noJS = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'dark', viewport: { width: 390, height: 844 } });
   const plain = await noJS.newPage();

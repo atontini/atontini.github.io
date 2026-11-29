@@ -18,6 +18,9 @@ plugins:
   - jekyll-feed
   - jekyll-seo-tag
   - jekyll-sitemap
+  - jekyll-paginate
+paginate: 10
+paginate_path: /page/:num/
 feed:
   path: atom.xml
 markdown: kramdown
@@ -45,6 +48,8 @@ exclude:
   - Gemfile.lock
   - README.md
   - LICENSE.md
+  - LICENSE-KLISE.md
+  - prompt.md
   - scripts
   - package.json
   - package-lock.json

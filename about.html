@@ -1,0 +1,23 @@
+---
+layout: page
+title: About
+permalink: /about/
+description: Andrea Tontini’s software engineering experience, technical interests, and community work.
+---
+<p>I’m Andrea, a software engineer. I work with Rust, C and C++, and C#/.NET, from application architecture to embedded systems and hardware interfaces.</p>
+<p>I’m passionate about embedded systems and firmware development. I contribute to open-source tools I use, including <a href="https://github.com/aovestdipaperino/tokensave">TokenSave</a>.</p>
+<p>I create content and organize events at <a href="https://www.italianembedded.com">Italian Embedded</a>, a community connecting embedded systems professionals and enthusiasts through articles, events, and collaboration. I also help organize <a href="https://www.meetup.com/rust-language-milan/">Rust Milano</a>.</p>
+<p>Away from the keyboard, I enjoy riding my motorcycle and spending time in the countryside with my family.</p>
+
+<h2>Technical interests</h2>
+{% for group in site.data.interests %}
+<h3>{{ group.title | escape }}</h3>
+<p>{{ group.description | escape }}</p>
+<ul class="topic-list">{% for item in group.items %}<li>{{ item | escape }}</li>{% endfor %}</ul>
+{% endfor %}
+
+<h2 id="contact">Contact</h2>
+<p>Find my code on GitHub or connect with me on LinkedIn.</p>
+<ul class="topic-list">
+  {% for profile in site.data.profiles %}<li><a href="{{ profile.url }}">{{ profile.name }}</a></li>{% endfor %}
+</ul>

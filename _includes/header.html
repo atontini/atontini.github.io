@@ -1,10 +1,11 @@
 <header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark" aria-hidden="true">at<span>.</span></span><span>Andrea Tontini</span></a>
+  <div class="container navbar">
     <nav aria-label="Main navigation">
       <ul class="nav-list">
+        {% assign current_url = page.url %}
+        {% if paginator %}{% assign current_url = '/' %}{% endif %}
         {% for item in site.data.navigation %}
-        <li><a href="{{ item.url | relative_url }}"{% if item.title == 'Blog' and page.layout == 'blog' %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        <li><a href="{{ item.url | relative_url }}"{% if current_url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
         {% endfor %}
       </ul>
     </nav>

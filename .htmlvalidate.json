@@ -2,6 +2,7 @@
   "extends": ["html-validate:recommended"],
   "rules": {
     "no-inline-style": "error",
+    "heading-level": "error",
     "no-trailing-whitespace": "off",
     "void-style": "off"
   }
