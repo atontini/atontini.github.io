@@ -19,7 +19,6 @@ plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
   - jekyll-paginate
-  - jekyll-redirect-from
 paginate: 10
 paginate_path: /page/:num/
 feed:

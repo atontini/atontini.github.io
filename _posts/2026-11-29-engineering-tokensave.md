@@ -4,8 +4,6 @@ description: "My experience maintaining TokenSave, covering Rust, semantic code 
 date: 2026-11-29 08:46:00 +0100
 categories: [rust, open-source, ai]
 permalink: /engineering-tokensave-semantic-code-analysis/
-redirect_from:
-  - /rust/open-source/ai/2026/11/29/engineering-tokensave/
 tags: [TokenSave, Rust, MCP, code analysis]
 ---
 
