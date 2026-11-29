@@ -18,7 +18,7 @@ Open <http://localhost:4000>. The theme follows the operating system by default.
 
 - `index.html` lists articles newest first. The Pages-supported `jekyll-paginate` plugin creates `/page/2/` and subsequent pages when there are more than ten articles.
 - `archive.html` groups articles by year. `blog.html` retains the published `/blog/` route.
-- `about.html` and `projects.html` hold the profile and selected projects. Edit navigation, social links, and project entries in `_data/`.
+- `about.html` holds the author profile. Edit navigation and social links in `_data/`.
 - `_config.yml`, `_layouts/`, and `_includes/` define site metadata and shared Liquid templates.
 - `public/css/site.css` contains the Klisé palette, reading column, reusable post rows, and responsive styles. `public/js/script.js` handles explicit theme preferences.
 - `assets/` contains the favicon, social preview, and local copy of the [author’s GitHub avatar](https://github.com/atontini). `imgs/` keeps existing public SVG URLs.
@@ -82,7 +82,6 @@ File conventions follow the official documentation for
 
 ### Publishing articles
 
-Add featured projects in `_data/projects.yml` with `name`, `category`, `description`, `technologies` (a list), and `url`. Verify each public repository before describing it. Identify forks and attribute contributions accurately.
 
 Create `_posts/YYYY-MM-DD-short-title.md`:
 

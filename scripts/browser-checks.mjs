@@ -48,7 +48,7 @@ try {
   }
   await page.goto(base);
   const mainNav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const [name, destination] of [['Archive', '/archive/'], ['About', '/about/'], ['Projects', '/projects/'], ['Home', '/']]) {
+  for (const [name, destination] of [['Archive', '/archive/'], ['About', '/about/'], ['Home', '/']]) {
     await mainNav.getByRole('link', { name, exact: true }).click();
     assert.equal(new URL(page.url()).pathname, destination);
     assert.equal(await mainNav.getByRole('link', { name, exact: true }).getAttribute('aria-current'), 'page');
