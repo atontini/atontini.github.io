@@ -1,8 +1,9 @@
 ---
-title: "Engineering TokenSave: Semantic Code Intelligence"
+title: "Engineering TokenSave: Semantic Code Analysis"
 description: "My experience maintaining TokenSave, covering Rust, semantic code analysis, MCP integrations, concurrency, security and cross-platform reliability."
 date: 2026-11-29 08:46:00 +0100
 categories: [rust, open-source, ai]
+tags: [TokenSave, Rust, MCP, code analysis]
 ---
 
 Over the past few weeks, I have been working as a maintainer of [TokenSave](https://github.com/aovestdipaperino/tokensave), an open-source project originally created by Enzo Lombardi that provides semantic code intelligence to AI coding agents.
@@ -14,6 +15,14 @@ Implementing this reliably, however, is a considerably more complex engineering 
 My contributions have covered several layers of the project, from symbol resolution and database consistency to agent integrations, security, language support and release engineering.
 
 This article describes selected contributions merged as of November 29, 2026.
+
+<details markdown="1">
+<summary>Contents</summary>
+
+- Contents
+{:toc}
+
+</details>
 
 ## Beyond textual search
 
@@ -246,7 +255,9 @@ Not every invocation of `grep`, `rg` or `Select-String` represents a search that
 
 For example:
 
-<pre tabindex="0"><code class="language-bash">git diff | grep '^+'</code></pre>
+```bash
+git diff | grep '^+'
+```
 
 This command filters Git output. It does not search for a symbol in a codebase.
 

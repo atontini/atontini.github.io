@@ -3,17 +3,23 @@ layout: default
 ---
 <article class="post-content">
   <header class="article-header">
-    <a class="eyebrow" href="{{ '/blog/' | relative_url }}">← All posts</a>
     <h1>{{ page.title | escape }}</h1>
     {% assign words = content | strip_html | number_of_words %}
     {% assign minutes = words | plus: 199 | divided_by: 200 %}
-    <p class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time> <span aria-hidden="true">/</span> {{ minutes | at_least: 1 }} min read <span aria-hidden="true">/</span> {{ page.author | default: site.author.name }}</p>
-    {% if page.categories.size > 0 %}<ul class="tags">{% for category in page.categories %}<li>{{ category | escape }}</li>{% endfor %}</ul>{% endif %}
+    <p class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time> · {{ minutes | at_least: 1 }} min read · {{ page.author | default: site.author.name | escape }}</p>
+    {% if page.categories.size > 0 %}<p class="post-meta">Categories: {{ page.categories | join: ', ' | escape }}</p>{% endif %}
+    {% if page.tags.size > 0 %}
+    <ul class="topic-list" aria-label="Article tags">
+      {% for tag in page.tags %}
+      <li><a href="{{ '/tags/' | relative_url }}#tag-{{ tag | slugify: 'ascii' }}">{{ tag | escape }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
   </header>
-  <div class="prose">{{ content }}</div>
+  <div class="prose">{{ content | replace: '<pre>', '<pre tabindex="0">' | replace: '<pre class="', '<pre tabindex="0" class="' }}</div>
   <nav class="post-navigation" aria-label="Article navigation">
-    {% if page.previous %}<a href="{{ page.previous.url | relative_url }}">← Previous: {{ page.previous.title | escape }}</a>{% endif %}
-    {% if page.next %}<a href="{{ page.next.url | relative_url }}">Next: {{ page.next.title | escape }} →</a>{% endif %}
-    <a href="{{ '/blog/' | relative_url }}">All posts</a>
+    {% if page.previous %}<a rel="prev" href="{{ page.previous.url | relative_url }}">Previous: {{ page.previous.title | escape }}</a>{% endif %}
+    <a href="{{ '/archive/' | relative_url }}">Archive</a>
+    {% if page.next %}<a rel="next" href="{{ page.next.url | relative_url }}">Next: {{ page.next.title | escape }}</a>{% endif %}
   </nav>
 </article>

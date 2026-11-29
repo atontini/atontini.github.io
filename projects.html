@@ -1,0 +1,17 @@
+---
+layout: page
+title: Projects
+permalink: /projects/
+description: Selected projects and open-source contributions by Andrea Tontini.
+---
+{% for project in site.data.projects %}
+<section class="project">
+  <h2><a href="{{ project.url }}">{{ project.name | escape }}</a></h2>
+  <p class="muted">{{ project.category | escape }}</p>
+  <p>{{ project.description | escape }}</p>
+  <ul class="topic-list" aria-label="Technologies">
+    {% for technology in project.technologies %}<li>{{ technology | escape }}</li>{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+<p><a href="https://github.com/atontini?tab=repositories">All repositories on GitHub</a></p>
