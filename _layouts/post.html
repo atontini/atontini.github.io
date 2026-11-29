@@ -11,7 +11,7 @@ layout: default
     {% if page.tags.size > 0 %}
     <ul class="topic-list" aria-label="Article tags">
       {% for tag in page.tags %}
-      <li><a href="{{ '/tags/' | relative_url }}#tag-{{ tag | slugify: 'ascii' }}">{{ tag | escape }}</a></li>
+      <li>{{ tag | escape }}</li>
       {% endfor %}
     </ul>
     {% endif %}
