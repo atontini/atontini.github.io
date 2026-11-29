@@ -73,14 +73,14 @@ try {
   assert.equal(await card.evaluate(el => getComputedStyle(el).transform), 'none');
 
   // Long unbroken code and wide table content must scroll locally on phones.
-  await page.goto(base + pages.find(url => url.includes('welcome-to-jekyll')));
+  await page.goto(base + (pages.find(url => url.includes('engineering-tokensave')) ?? '/'));
   await page.setViewportSize({ width: 320, height: 800 });
   await page.locator('.prose').evaluate(el => {
     el.insertAdjacentHTML('beforeend', `<pre tabindex="0"><code>${'long_identifier_'.repeat(80)}</code></pre><table tabindex="0"><caption>Overflow check</caption><thead><tr><th scope="col">${'wide_column_'.repeat(30)}</th></tr></thead><tbody><tr><td>Value</td></tr></tbody></table>`);
   });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   for (const selector of ['.prose > pre[tabindex]', '.prose table']) {
-    assert.equal(await page.locator(selector).evaluate(el => el.scrollWidth > el.clientWidth), true);
+    assert.equal(await page.locator(selector).last().evaluate(el => el.scrollWidth > el.clientWidth), true);
   }
   const noJS = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'dark', viewport: { width: 390, height: 844 } });
   const plain = await noJS.newPage();
