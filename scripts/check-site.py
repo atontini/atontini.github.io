@@ -120,7 +120,7 @@ for path, doc in docs.items():
 
 for preserved in [
     'index.html', 'blog/index.html', '404.html', 'about/index.html',
-    'archive/index.html', 'tags/index.html',
+    'archive/index.html',
     'CNAME', 'assets/favicon.svg', 'assets/profile.png', 'imgs/github.svg', 'imgs/linkedin.svg',
 ]:
     if not (root / preserved).is_file():
