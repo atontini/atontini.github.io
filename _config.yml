@@ -1,8 +1,8 @@
 title: Andrea Tontini
 tagline: Software engineer
 description: Software engineer interested in embedded systems, firmware, Linux, and open-source software.
-url: https://atontini.github.io
-baseurl: ''
+url: "https://andreatontini.dev"
+baseurl: ""
 permalink: pretty
 lang: en
 locale: en_US
