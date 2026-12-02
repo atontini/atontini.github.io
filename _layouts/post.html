@@ -19,7 +19,7 @@ layout: default
   <div class="prose">{{ content | replace: '<pre>', '<pre tabindex="0">' | replace: '<pre class="', '<pre tabindex="0" class="' }}</div>
   <nav class="post-navigation" aria-label="Article navigation">
     {% if page.previous %}<a rel="prev" href="{{ page.previous.url | relative_url }}">Previous: {{ page.previous.title | escape }}</a>{% endif %}
-    <a href="{{ '/archive/' | relative_url }}">Archive</a>
+    <a href="{{ '/blog-posts/' | relative_url }}">Blog Posts</a>
     {% if page.next %}<a rel="next" href="{{ page.next.url | relative_url }}">Next: {{ page.next.title | escape }}</a>{% endif %}
   </nav>
 </article>

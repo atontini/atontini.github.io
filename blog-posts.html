@@ -1,7 +1,7 @@
 ---
 layout: page
-title: Archive
-permalink: /archive/
+title: Blog Posts
+permalink: /blog-posts/
 description: Technical articles by Andrea Tontini, organized by publication year.
 ---
 {% assign years = site.posts | group_by_exp: 'post', "post.date | date: '%Y'" %}

@@ -17,7 +17,7 @@ Open <http://localhost:4000>. The theme follows the operating system by default.
 ## Structure
 
 - `index.html` lists articles newest first. The Pages-supported `jekyll-paginate` plugin creates `/page/2/` and subsequent pages when there are more than ten articles.
-- `archive.html` groups articles by year. `blog.html` retains the published `/blog/` route.
+- `blog-posts.html` groups articles by year at `/blog-posts/`. `blog-posts-redirect.html` redirects `/archive/` there. `blog.html` retains the published `/blog/` route.
 - `about.html` holds the author profile. Edit navigation and social links in `_data/`.
 - `_config.yml`, `_layouts/`, and `_includes/` define site metadata and shared Liquid templates.
 - `public/css/site.css` contains the Klisé palette, reading column, reusable post rows, and responsive styles. `public/js/script.js` handles explicit theme preferences.

@@ -1,0 +1,21 @@
+---
+layout: null
+permalink: /archive/
+sitemap: false
+---
+{% assign blog_posts_url = '/blog-posts/' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog Posts has moved</title>
+  <meta name="description" content="Find Andrea Tontini's blog posts at their new address.">
+  <link rel="canonical" href="{{ blog_posts_url | absolute_url }}">
+  <meta http-equiv="refresh" content="0; url={{ blog_posts_url | relative_url }}">
+</head>
+<body>
+  <h1>Blog Posts has moved</h1>
+  <p><a href="{{ blog_posts_url | relative_url }}">Browse blog posts</a></p>
+</body>
+</html>

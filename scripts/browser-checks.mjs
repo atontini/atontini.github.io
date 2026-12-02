@@ -38,6 +38,7 @@ try {
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       for (const url of pages) {
+        if (url === '/archive/index.html') continue;
         await page.goto(base + url);
         assert.equal(await page.locator('#theme').inputValue(), 'system');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Overflow: ${url}, ${width}`);
@@ -46,15 +47,17 @@ try {
       }
     }
   }
+  await page.goto(base + '/archive/');
+  await page.waitForURL(base + '/blog-posts/');
   await page.goto(base);
   const mainNav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const [name, destination] of [['Archive', '/archive/'], ['About', '/about/'], ['Home', '/']]) {
+  for (const [name, destination] of [['Blog Posts', '/blog-posts/'], ['About', '/about/'], ['Home', '/']]) {
     await mainNav.getByRole('link', { name, exact: true }).click();
     assert.equal(new URL(page.url()).pathname, destination);
     assert.equal(await mainNav.getByRole('link', { name, exact: true }).getAttribute('aria-current'), 'page');
   }
   const homePosts = await page.locator('.post-item-title a').evaluateAll(links => links.map(link => link.href));
-  await mainNav.getByRole('link', { name: 'Archive', exact: true }).click();
+  await mainNav.getByRole('link', { name: 'Blog Posts', exact: true }).click();
   const archivePosts = await page.locator('.post-item-title a').evaluateAll(links => links.map(link => link.href));
   assert.deepEqual(homePosts, archivePosts.slice(0, 10));
   if (homePosts.length) {
