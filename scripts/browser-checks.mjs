@@ -12,6 +12,22 @@ let browser;
 let serverError;
 server.on('error', error => { serverError = error; });
 const pages = [];
+const themeSwitch = page => page.getByRole('switch', { name: 'Dark mode' });
+async function assertTheme(page, theme) {
+  const toggle = themeSwitch(page);
+  const dark = theme === 'dark';
+  await toggle.waitFor({ state: 'visible' });
+  assert.equal(await toggle.getAttribute('aria-checked'), String(dark));
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), theme);
+  await page.waitForFunction(dark => {
+    const toggle = document.querySelector('.theme-toggle');
+    const indicator = toggle.querySelector('.theme-indicator').getBoundingClientRect();
+    const [sun, moon] = Array.from(toggle.querySelectorAll('svg'), icon => icon.getBoundingClientRect());
+    const active = dark ? moon : sun;
+    return sun.right < moon.left &&
+      Math.abs(indicator.left + indicator.width / 2 - active.left - active.width / 2) < 1;
+  }, dark);
+}
 async function findPages(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const name = path.join(dir, entry.name);
@@ -40,7 +56,7 @@ try {
       for (const url of pages) {
         if (url === '/archive/index.html') continue;
         await page.goto(base + url);
-        assert.equal(await page.locator('#theme').inputValue(), 'system');
+        await assertTheme(page, colorScheme);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Overflow: ${url}, ${width}`);
         const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
         assert.deepEqual(result.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })), [], `Accessibility: ${url}, ${width}, ${colorScheme}`);
@@ -65,29 +81,58 @@ try {
     assert.equal(await page.locator('article.post-content h1').count(), 1);
   }
   await page.goto(base);
-  for (const theme of ['dark', 'light']) {
-    await page.selectOption('#theme', theme);
-    await page.reload();
-    assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
-    assert.equal(await page.locator('#theme').inputValue(), theme);
-    assert.equal(await page.evaluate(() => localStorage.getItem('theme')), theme);
-  }
-  await page.selectOption('#theme', 'system');
-  await page.emulateMedia({ colorScheme: 'dark' });
-  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark');
+  await assertTheme(page, 'dark');
   await page.emulateMedia({ colorScheme: 'light' });
-  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'light');
+  await page.waitForFunction(() => document.querySelector('.theme-toggle').getAttribute('aria-checked') === 'false');
+  await assertTheme(page, 'light');
+  assert.equal(await page.evaluate(() => localStorage.getItem('theme')), null);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForFunction(() => document.querySelector('.theme-toggle').getAttribute('aria-checked') === 'true');
+  await assertTheme(page, 'dark');
+
+  const toggle = themeSwitch(page);
+  const indicator = toggle.locator('.theme-indicator');
+  assert.equal(await indicator.evaluate(el => getComputedStyle(el).transitionProperty), 'transform');
+  assert.ok(await indicator.evaluate(el => parseFloat(getComputedStyle(el).transitionDuration) > 0));
+  await toggle.click();
+  await assertTheme(page, 'light');
+  assert.equal(await page.evaluate(() => localStorage.getItem('theme')), 'light');
   await page.reload();
+  await assertTheme(page, 'light');
+  await mainNav.getByRole('link', { name: 'About', exact: true }).click();
+  await assertTheme(page, 'light');
+  await toggle.click();
+  await assertTheme(page, 'dark');
+  assert.equal(await page.evaluate(() => localStorage.getItem('theme')), 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await assertTheme(page, 'dark');
+
+  // The head must apply the saved theme before the deferred switch script runs.
+  const themeScript = '**/public/js/script.js';
+  await page.route(themeScript, route => route.abort());
+  await page.goto(base);
+  assert.equal(await page.locator('.theme-toggle').isVisible(), false);
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark');
+  await page.unroute(themeScript);
+  await page.reload();
+  await assertTheme(page, 'dark');
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Skip to content');
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'main');
-  await page.locator('#theme').focus();
-  await page.keyboard.press('Home');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Tab');
-  assert.equal(await page.locator('#theme').inputValue(), 'light');
+  await page.reload();
+  const navLinks = await mainNav.getByRole('link').count();
+  for (let tab = 0; tab < navLinks + 2; tab++) await page.keyboard.press('Tab');
+  assert.equal(await toggle.evaluate(el => el === document.activeElement && el.matches(':focus-visible')), true);
+  assert.equal(await toggle.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
+  await page.keyboard.press('Enter');
+  await assertTheme(page, 'light');
+  await page.keyboard.press('Space');
+  await assertTheme(page, 'dark');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await indicator.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+  await page.keyboard.press('Space');
+  await assertTheme(page, 'light');
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
   assert.equal(await page.locator('.author-avatar').evaluate(el => getComputedStyle(el).animationName), 'none');
 
@@ -109,16 +154,21 @@ try {
   const plain = await noJS.newPage();
   await plain.goto(base);
   assert.equal(await plain.locator('h1').count(), 1);
-  assert.equal(await plain.locator('.theme-control').isVisible(), false);
+  assert.equal(await plain.locator('.theme-toggle').isVisible(), false);
   assert.equal(await plain.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark');
+  await plain.emulateMedia({ colorScheme: 'light' });
+  assert.equal(await plain.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'light');
   await noJS.close();
-  const noStorage = await browser.newContext();
+  const noStorage = await browser.newContext({ colorScheme: 'light' });
   await noStorage.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage blocked'); } }));
   const blocked = await noStorage.newPage();
   blocked.on('pageerror', error => failures.push(error.message));
   await blocked.goto(base);
-  await blocked.selectOption('#theme', 'dark');
-  assert.equal(await blocked.locator('html').getAttribute('data-theme'), 'dark');
+  await assertTheme(blocked, 'light');
+  await themeSwitch(blocked).click();
+  await assertTheme(blocked, 'dark');
+  await blocked.reload();
+  await assertTheme(blocked, 'light');
   await noStorage.close();
   assert.deepEqual(failures, []);
   console.log(`Passed axe accessibility and responsive checks for ${pages.length} pages at four widths in both themes; theme persistence, keyboard, reduced motion, overflow, no-JS and blocked storage checks pass.`);

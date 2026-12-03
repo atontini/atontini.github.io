@@ -12,7 +12,7 @@ bundle install
 bundle exec jekyll serve
 ```
 
-Open <http://localhost:4000>. The theme follows the operating system by default. The header selector saves an explicit light or dark choice locally. Selecting System clears the saved override. Without JavaScript, system themes and all content/navigation remain available.
+Open <http://localhost:4000>. The theme follows the operating system until you use the header switch. The switch saves your light or dark choice in the browser. Without JavaScript, the theme follows the operating system and all content and navigation remain available.
 
 ## Structure
 
@@ -24,7 +24,7 @@ Open <http://localhost:4000>. The theme follows the operating system by default.
 - `assets/` contains the favicon, social preview, and local copy of the [author’s GitHub avatar](https://github.com/atontini). `imgs/` keeps existing public SVG URLs.
 - `scripts/` contains post-build checks. Jekyll excludes it from publication.
 
-The site uses a local adaptation of [Klisé at revision 35f18a3](https://github.com/piharpi/jekyll-klise/tree/35f18a3bdf1250273968c617cb01dae2ba3cff8c). Its centered author block, narrow reading column, dated list rows, year archive, and tag index are adapted to the Pages-supported Jekyll 3.10 stack. Upstream targets Jekyll 4.4 and includes optional tooling. The local adaptation uses system fonts, a wrapping navigation bar, and an accessible native theme selector. See [LICENSE-KLISE.md](LICENSE-KLISE.md) for the MIT notice.
+The site uses a local adaptation of [Klisé at revision 35f18a3](https://github.com/piharpi/jekyll-klise/tree/35f18a3bdf1250273968c617cb01dae2ba3cff8c). Its centered author block, narrow reading column, dated list rows, year archive, and tag index are adapted to the Pages-supported Jekyll 3.10 stack. Upstream targets Jekyll 4.4 and includes optional tooling. The local adaptation uses system fonts, a wrapping navigation bar, and an accessible theme switch. See [LICENSE-KLISE.md](LICENSE-KLISE.md) for the MIT notice.
 
 ## Build and validate
 
