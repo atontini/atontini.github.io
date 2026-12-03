@@ -8,7 +8,8 @@ import xml.etree.ElementTree as ET
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else '_site').resolve()
 base = sys.argv[2].rstrip('/') if len(sys.argv) > 2 else ''
-origin = 'https://atontini.github.io'
+site_host = (Path(__file__).resolve().parents[1] / 'CNAME').read_text(encoding='utf-8').strip()
+origin = f'https://{site_host}'
 errors = []
 
 
@@ -97,7 +98,7 @@ for path, doc in docs.items():
         parsed = urlsplit(link)
         if parsed.scheme and parsed.scheme not in ('http', 'https'):
             continue
-        if parsed.netloc and parsed.netloc != urlsplit(origin).netloc:
+        if parsed.netloc and parsed.netloc != site_host:
             continue
         urlpath = unquote(parsed.path)
         if urlpath.startswith('/'):
