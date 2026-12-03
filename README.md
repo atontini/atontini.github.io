@@ -107,8 +107,6 @@ Posts use root-level URLs such as `/short-title/`. Jekyll takes the slug from th
 
 Validate locally before publishing through `gh-pages`. GitHub Pages builds the branch using its supported Jekyll plugins; `.github/workflows/check.yml` independently checks the build, HTML, links, accessibility, and browser behavior with read-only permissions. It does not replace the existing Pages deployment or change its settings. `CNAME` is preserved. Check the repository’s Pages deployment status after pushing.
 
-The `github-pages` dependency pins the supported Jekyll/plugin family. Run `bundle update` deliberately, review compatibility and the lockfile, then repeat the checks. `Gemfile.lock` pins the Ruby dependencies. `jekyll-paginate` is already in the Pages bundle. `package-lock.json` pins the validation tools. Use `npm ci --legacy-peer-deps` to install them.
+`Gemfile` pins Jekyll, the Markdown renderer, and the site's four plugins to [GitHub Pages-supported versions](https://pages.github.com/versions.json) for local and CI builds. Listing the plugins directly excludes `jekyll-remote-theme` and its vulnerable `rubyzip` dependency from the build bundle. Run `bundle update` deliberately, review compatibility and the lockfile, then repeat the checks. `package-lock.json` pins the validation tools. Use `npm ci --legacy-peer-deps` to install them.
 
 The original site used Poole/Lanyon by Mark Otto; its MIT notice is retained in `LICENSE.md`.
-
-Dependency audit (18 October 2026): `bundler-audit` reports [CVE-2026-85396 in rubyzip](https://github.com/advisories/GHSA-47m2-wp7j-p9vc). The supported Pages dependency set brings in `jekyll-remote-theme`, which requires rubyzip below 3.0; the advisory requires 3.4 or later. That constraint prevents a compatible lockfile-only fix. This site uses local layouts and does not configure a remote theme or accept uploaded archives. Recheck when GitHub Pages updates its dependency set.
