@@ -114,13 +114,17 @@ try {
   assert.equal(await page.locator('.theme-toggle').isVisible(), false);
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'dark');
   await page.unroute(themeScript);
+
+  const skipPage = await context.newPage();
+  await skipPage.goto(base);
+  await skipPage.keyboard.press('Tab');
+  assert.equal(await skipPage.evaluate(() => document.activeElement.textContent), 'Skip to content');
+  await skipPage.keyboard.press('Enter');
+  assert.equal(await skipPage.evaluate(() => document.activeElement.id), 'main');
+  await skipPage.close();
+
   await page.reload();
   await assertTheme(page, 'dark');
-  await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Skip to content');
-  await page.keyboard.press('Enter');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'main');
-  await page.reload();
   const navLinks = await mainNav.getByRole('link').count();
   for (let tab = 0; tab < navLinks + 2; tab++) await page.keyboard.press('Tab');
   assert.equal(await toggle.evaluate(el => el === document.activeElement && el.matches(':focus-visible')), true);
