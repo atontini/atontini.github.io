@@ -28,6 +28,7 @@ Apply these rules when creating or editing technical articles in this repository
 - Build with `JEKYLL_ENV=production bundle exec jekyll build --safe --trace`, then run `npm run check:html`, `npm run check:links`, and `npm test`. Keep overflow fixtures independent of published articles.
 
 - Follow `README.md` for the Jekyll post format and local validation commands. Use `_posts/YYYY-MM-DD-short-title.md`, real publication dates, descriptive front matter, and body headings beginning at `##`.
+- Give each post a descriptive URL slug that names its technical topic. Do not put version numbers, release tags, or dates in slugs. When the filename would produce such a slug, set `slug` in the front matter instead.
 - Preserve existing published URLs, filenames, dates, and categories unless the user requests a change with an appropriate redirect plan. Preserve unrelated content.
 - Check front matter, fenced examples, links, and whitespace. Run the production Jekyll build and relevant site checks when the dependencies are available. If a check cannot run, report that limitation without claiming rendered output was validated.
 - Keep changes local unless committing, pushing, or publishing is authorized by the user.

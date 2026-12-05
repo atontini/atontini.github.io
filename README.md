@@ -101,7 +101,7 @@ Use fenced code blocks with a language for Rouge highlighting. The article layou
 
 For long articles, add a collapsible contents list using the Kramdown template demonstrated in the TokenSave post. Start the generated list with `- Contents` and apply `{:toc}` on the next line inside `<details markdown="1">` after its summary.
 
-Posts use root-level URLs such as `/short-title/`. Jekyll takes the slug from the filename by default. Set `slug` in the front matter to override it. Keep slugs unique and add a redirect when changing a published slug. `/blog/`, `/atom.xml`, `/sitemap.xml`, `/404.html`, and existing asset URLs remain available.
+Posts use root-level URLs such as `/short-title/`. Jekyll takes the slug from the filename by default. Set `slug` in the front matter to override it. Slugs should describe the topic and omit version numbers, release tags, and dates. Keep slugs unique and add a redirect when changing a published slug. `/blog/`, `/atom.xml`, `/sitemap.xml`, `/404.html`, and existing asset URLs remain available.
 
 ## Deployment
 
