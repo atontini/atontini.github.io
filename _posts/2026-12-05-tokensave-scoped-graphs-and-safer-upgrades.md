@@ -3,7 +3,6 @@ title: "TokenSave: Scoped Graphs and Safer Upgrades"
 description: "My development work on TokenSave, from graph traversal and Vue source ranges to concurrent startup and safer upgrades."
 date: 2026-12-05 08:45:00 +0100
 categories: [rust, open-source, ai]
-slug: tokensave-scoped-graphs-and-safer-upgrades
 tags: [TokenSave, Rust, MCP, code analysis]
 ---
 
