@@ -17,6 +17,7 @@ Apply these rules when creating or editing technical articles in this repository
 - Explain algorithms, ownership, lifetimes, concurrency, configuration precedence, invalidation, and failure behavior where they affect the decision. Define complexity variables and distinguish costs of one phase from the whole operation.
 - Report benchmark workload, environment, metric, baseline, and uncertainty relevant to a claim. Keep allocation activity, live memory, RSS, throughput, and latency distinct. Do not turn an optimization's intended benefit into a measured outcome or generalize beyond the evidence.
 - State material limitations and incomplete behavior, especially when command names or PR titles suggest broader functionality than the merged code implements.
+- Do not cite release version numbers directly in titles, descriptions, or prose. Refer to a release by its date or by what it delivered, and link to its release notes. Keep a version number only when the technical explanation depends on it, such as a dependency requirement, a version-ordering example, or compatibility between release lines.
 - Use accurate, minimal examples. Identify configuration fragments that must be merged into existing files. Check commands and options against the implementation being described.
 - Organize long contribution histories into coherent articles by technical theme. Avoid repeating a PR inventory where an explanation of interacting decisions is clearer.
 
