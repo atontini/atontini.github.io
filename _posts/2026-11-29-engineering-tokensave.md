@@ -7,7 +7,7 @@ slug: engineering-tokensave-semantic-code-analysis
 tags: [TokenSave, Rust, MCP, code analysis]
 ---
 
-Over the past few weeks, I have been working as a maintainer of [TokenSave](https://github.com/aovestdipaperino/tokensave), an open-source project originally created by Enzo Lombardi that provides semantic code intelligence to AI coding agents.
+Over the past few weeks, I have been working as a maintainer of [TokenSave](https://github.com/tokensave-dev/tokensave-cli), an open-source project originally created by Enzo Lombardi that provides semantic code intelligence to AI coding agents.
 
 The idea behind TokenSave is relatively simple: instead of repeatedly asking a language model to explore a codebase using textual searches and file reads, give it access to a structured representation of the software it is working on.
 
@@ -67,7 +67,7 @@ The resulting graph would contain a relationship that does not exist in the actu
 
 Incorrect relationships can subsequently affect dependency analysis, impact analysis and the context returned to an AI agent.
 
-In [PR #1124](https://github.com/aovestdipaperino/tokensave/pull/1124), I restricted several fallback resolution strategies and improved the treatment of receiver expressions, qualified paths, trait declarations and Rust type references.
+In [PR #1124](https://github.com/tokensave-dev/tokensave-cli/pull/1124), I restricted several fallback resolution strategies and improved the treatment of receiver expressions, qualified paths, trait declarations and Rust type references.
 
 The changes were evaluated against SCIP reference data.
 
@@ -116,7 +116,7 @@ The work included:
 - Transactional insertion of proposed relationships into disposable graphs.
 - Preservation of existing bindings and relationship provenance.
 
-In [PR #1113](https://github.com/aovestdipaperino/tokensave/pull/1113), the fixture evaluation successfully inserted 20 proposed Rust relationships and nine TypeScript relationships.
+In [PR #1113](https://github.com/tokensave-dev/tokensave-cli/pull/1113), the fixture evaluation successfully inserted 20 proposed Rust relationships and nine TypeScript relationships.
 
 Both databases grew by 8 KiB. Median insertion transaction times were 0.90 ms and 0.65 ms respectively, across three fresh runs per fixture.
 
@@ -147,7 +147,7 @@ I contributed a series of improvements to extend TokenSave's understanding of th
 
 ### Resources, localization and configuration
 
-In [PR #1177](https://github.com/aovestdipaperino/tokensave/pull/1177), I introduced bounded .NET discovery queries capable of identifying resource keys, missing translations, potentially unused resources and configuration key names.
+In [PR #1177](https://github.com/tokensave-dev/tokensave-cli/pull/1177), I introduced bounded .NET discovery queries capable of identifying resource keys, missing translations, potentially unused resources and configuration key names.
 
 The implementation deliberately omits configuration values and treats dynamic references as uncertain.
 
@@ -163,11 +163,11 @@ A XAML file can reference a C# code-behind class, event handler or view-model pr
 
 A useful code intelligence system needs to understand these relationships instead of treating the markup and source code as isolated documents.
 
-My contributions in [PR #1202](https://github.com/aovestdipaperino/tokensave/pull/1202) and [PR #1207](https://github.com/aovestdipaperino/tokensave/pull/1207) extended the resolution of explicit XAML bindings, code-behind classes and event handlers.
+My contributions in [PR #1202](https://github.com/tokensave-dev/tokensave-cli/pull/1202) and [PR #1207](https://github.com/tokensave-dev/tokensave-cli/pull/1207) extended the resolution of explicit XAML bindings, code-behind classes and event handlers.
 
 The implementation uses scoped type information and qualified names to improve resolution without claiming to reproduce every possible runtime binding.
 
-I subsequently introduced an internal framework-dispatch boundary in [PR #1208](https://github.com/aovestdipaperino/tokensave/pull/1208), separating framework-specific reference handling from general resolution.
+I subsequently introduced an internal framework-dispatch boundary in [PR #1208](https://github.com/tokensave-dev/tokensave-cli/pull/1208), separating framework-specific reference handling from general resolution.
 
 An important distinction is whether a framework does not recognize a reference at all or recognizes it but cannot determine a unique target.
 
@@ -179,7 +179,7 @@ Another interesting problem is the discovery of SQL queries embedded in C# appli
 
 SQL statements may appear in ordinary strings, verbatim strings, raw strings or concatenated expressions.
 
-In [PR #1210](https://github.com/aovestdipaperino/tokensave/pull/1210), I added structured SQL discovery through the .NET CLI and MCP interfaces.
+In [PR #1210](https://github.com/tokensave-dev/tokensave-cli/pull/1210), I added structured SQL discovery through the .NET CLI and MCP interfaces.
 
 The implementation reports source locations, enclosing symbols, parse status and candidate database relationships without executing queries or connecting to a database.
 
@@ -197,11 +197,11 @@ This distinction is especially important in embedded software, where compilation
 
 It is equally relevant in .NET projects, where source membership and conditional compilation depend on MSBuild configuration.
 
-In [PR #1209](https://github.com/aovestdipaperino/tokensave/pull/1209), I introduced static build-context discovery for MSBuild projects and existing CMake compilation databases.
+In [PR #1209](https://github.com/tokensave-dev/tokensave-cli/pull/1209), I introduced static build-context discovery for MSBuild projects and existing CMake compilation databases.
 
 The implementation reads build metadata on demand, while preserving the independence of ordinary source indexing.
 
-Subsequent contributions extended this functionality with standard SDK compile membership in [PR #1212](https://github.com/aovestdipaperino/tokensave/pull/1212) and configuration-scoped compiler-symbol evaluation in [PR #1214](https://github.com/aovestdipaperino/tokensave/pull/1214).
+Subsequent contributions extended this functionality with standard SDK compile membership in [PR #1212](https://github.com/tokensave-dev/tokensave-cli/pull/1212) and configuration-scoped compiler-symbol evaluation in [PR #1214](https://github.com/tokensave-dev/tokensave-cli/pull/1214).
 
 For example:
 
@@ -238,9 +238,9 @@ For example, Codex and Copilot support environment variables that can relocate t
 
 Assuming a default home directory can cause an integration to appear installed while the agent is actually reading an entirely different configuration.
 
-I addressed these problems through [PR #1186](https://github.com/aovestdipaperino/tokensave/pull/1186) and [PR #1188](https://github.com/aovestdipaperino/tokensave/pull/1188).
+I addressed these problems through [PR #1186](https://github.com/tokensave-dev/tokensave-cli/pull/1186) and [PR #1188](https://github.com/tokensave-dev/tokensave-cli/pull/1188).
 
-I also implemented project-local MCP registration for [Codex](https://github.com/aovestdipaperino/tokensave/pull/1190) and [Copilot](https://github.com/aovestdipaperino/tokensave/pull/1192).
+I also implemented project-local MCP registration for [Codex](https://github.com/tokensave-dev/tokensave-cli/pull/1190) and [Copilot](https://github.com/tokensave-dev/tokensave-cli/pull/1192).
 
 Project-local registration allows integration settings to follow the repository rather than requiring identical global configuration across every development environment.
 
@@ -268,7 +268,7 @@ Several contributions addressed the distinction between semantic code discovery 
 
 PowerShell introduces additional complexity through its own syntax, argument handling and command composition.
 
-In [PR #1173](https://github.com/aovestdipaperino/tokensave/pull/1173), I introduced syntax-tree-based classification for supported PowerShell searches.
+In [PR #1173](https://github.com/tokensave-dev/tokensave-cli/pull/1173), I introduced syntax-tree-based classification for supported PowerShell searches.
 
 The parser does not execute command text or launch subprocesses. Dynamic arguments, pipelines, parse errors and other ambiguous cases remain on the native execution path.
 
@@ -284,13 +284,13 @@ Two processes may attempt to initialize the same index simultaneously. Git hooks
 
 I worked on several aspects of these problems.
 
-In [PR #1018](https://github.com/aovestdipaperino/tokensave/pull/1018), together with another contributor, I introduced early serialization of Git hook-triggered synchronization.
+In [PR #1018](https://github.com/tokensave-dev/tokensave-cli/pull/1018), together with another contributor, I introduced early serialization of Git hook-triggered synchronization.
 
 Processes that fail to acquire the synchronization lock exit before opening the database or starting expensive indexing operations.
 
 Stale locks are reclaimed only after confirming that the recorded process is no longer alive. Malformed or unreadable locks are preserved rather than deleted speculatively.
 
-In [PR #1199](https://github.com/aovestdipaperino/tokensave/pull/1199), I added checkout-local initialization coordination and documented a Herdr integration workflow.
+In [PR #1199](https://github.com/tokensave-dev/tokensave-cli/pull/1199), I added checkout-local initialization coordination and documented a Herdr integration workflow.
 
 Concurrent MCP servers starting against the same fresh checkout can reuse the first successful index initialization.
 
@@ -306,7 +306,7 @@ Giving AI agents access to development tools introduces responsibilities beyond 
 
 A tool capable of inspecting a repository should not automatically receive permission to modify it.
 
-In [PR #1092](https://github.com/aovestdipaperino/tokensave/pull/1092), building on a community-reported permission issue, I introduced a centralized classification of MCP tools and more restrictive generated approval policies.
+In [PR #1092](https://github.com/tokensave-dev/tokensave-cli/pull/1092), building on a community-reported permission issue, I introduced a centralized classification of MCP tools and more restrictive generated approval policies.
 
 Supported integrations generate exact read-only approvals by default, while write approvals require explicit opt-in.
 
@@ -316,7 +316,7 @@ This distinction matters because an application should neither silently expand a
 
 I also contributed to indexed-data security, MCP input validation and privacy controls.
 
-Relevant work included [MCP boundary hardening](https://github.com/aovestdipaperino/tokensave/pull/1003), [strict read-parameter validation](https://github.com/aovestdipaperino/tokensave/pull/1024) and [telemetry opt-out controls](https://github.com/aovestdipaperino/tokensave/pull/1082).
+Relevant work included [MCP boundary hardening](https://github.com/tokensave-dev/tokensave-cli/pull/1003), [strict read-parameter validation](https://github.com/tokensave-dev/tokensave-cli/pull/1024) and [telemetry opt-out controls](https://github.com/tokensave-dev/tokensave-cli/pull/1082).
 
 Security is part of the architecture, not an optional layer added after implementing the main functionality.
 
@@ -333,7 +333,7 @@ Access denied (os error 5)</code></pre>
 
 The executable cannot simply be treated like an ordinary replaceable file while another process is using it.
 
-In [PR #1204](https://github.com/aovestdipaperino/tokensave/pull/1204), I introduced a coordinated Windows upgrade helper.
+In [PR #1204](https://github.com/tokensave-dev/tokensave-cli/pull/1204), I introduced a coordinated Windows upgrade helper.
 
 It requests cooperative shutdown, waits for processes associated with the selected installation and supports explicitly authorized forced termination.
 
@@ -413,8 +413,8 @@ It is to help them understand software better.
 
 ## Resources
 
-- [TokenSave on GitHub](https://github.com/aovestdipaperino/tokensave)
+- [TokenSave on GitHub](https://github.com/tokensave-dev/tokensave-cli)
 - [TokenSave website](https://tokensave.dev/)
 - [TokenSave on crates.io](https://crates.io/crates/tokensave)
-- [My merged TokenSave contributions](https://github.com/aovestdipaperino/tokensave/pulls?q=is%3Apr+author%3Aatontini+is%3Amerged)
-- [TokenSave documentation](https://github.com/aovestdipaperino/tokensave/wiki)
+- [My merged TokenSave contributions](https://github.com/tokensave-dev/tokensave-cli/pulls?q=is%3Apr+author%3Aatontini+is%3Amerged)
+- [TokenSave documentation](https://github.com/tokensave-dev/tokensave-cli/wiki)

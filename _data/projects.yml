@@ -1,9 +1,9 @@
 # Descriptions verified against the public repositories and READMEs.
 - name: tokensave
   category: Open-source fork
-  description: A local code intelligence MCP server that gives coding agents a searchable graph of symbols and their relationships. My fork of aovestdipaperino/tokensave.
+  description: A local code intelligence MCP server that gives coding agents a searchable graph of symbols and their relationships. My fork of tokensave-dev/tokensave-cli.
   technologies: [Rust, MCP, Tree-sitter, SQLite]
-  url: https://github.com/atontini/tokensave
+  url: https://github.com/atontini/tokensave-cli
 - name: gpi2-example
   category: Parallel computing
   description: An educational C example of neighbor communication on a periodic 2D grid, using registered memory and one-sided notified writes with GPI-2.
