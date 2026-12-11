@@ -22,6 +22,16 @@ This article covers the December 10, 2026 release candidate and follow-up work m
 
 I integrated the separately published `tokensave-core` crate into the CLI, then moved the MCP server and agent hook decisions into `tokensave-mcp`. Core owns parsing, indexing, storage, and graph queries. The MCP crate owns tool schemas, request handling, and server startup. The CLI still owns installation and packaging, and supplies host services such as release checks and monitoring. A host that supplies no services gets an offline default. Native plugins can link the same engine and tool handlers, and the CLI re-exports the moved modules under their previous library paths. The crate split adds a release dependency: the CLI needs its pinned Core and MCP versions published before its own package can build from the registry. [Core integration](https://github.com/tokensave-dev/tokensave-cli/pull/1318), [MCP extraction](https://github.com/tokensave-dev/tokensave-cli/pull/1345), [shared server startup](https://github.com/tokensave-dev/tokensave-cli/pull/1364).
 
+<figure>
+  <img src="{{ '/assets/tokensave-crate-dependencies.png' | relative_url }}" width="520" height="339" alt="The TokenSave CLI links both crates. Native plugins link tokensave-mcp, which in turn links tokensave-core.">
+  <figcaption>Crate dependencies after the split. Each arrow points from a component to a crate it links.</figcaption>
+</figure>
+
+<figure>
+  <img src="{{ '/assets/tokensave-query-flow.png' | relative_url }}" width="340" height="387" alt="A coding agent calls tokensave_search. The MCP crate resolves the project and query scope, then Core searches that checkout's SQLite index.">
+  <figcaption>A search request crosses the MCP boundary before Core queries the checkout index. The MCP handler returns the results to the agent.</figcaption>
+</figure>
+
 For the first Core integration, I opened one index created by the previous stable line and compared fixed `tokensave_search` and `tokensave_context` queries. Their outputs were byte-identical, and the schema version and full-index timestamp stayed the same. That check established compatibility for one fixture. The December 10 candidate also keeps the database schema of the December 5 afternoon candidate, so it can reuse those prerelease indexes. Extractor changes can still require re-extracting files to populate new edges. [Compatibility check](https://github.com/tokensave-dev/tokensave-cli/pull/1318), [tagged changelog](https://github.com/tokensave-dev/tokensave-cli/blob/18d90ca92efa4959a4b611caaf8f67b479198bfb/CHANGELOG.md).
 
 ## Keeping queries in the right checkout
