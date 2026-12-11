@@ -132,6 +132,9 @@ h3 { font-size: 1.15rem; }
 .prose pre code { white-space: pre; overflow-wrap: normal; }
 .prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin-block: 1.5rem; font-size: .92rem; overflow-wrap: normal; }
 .prose caption { text-align: start; margin-bottom: .4rem; }
+.prose figure { margin: 1.5rem 0; }
+.prose figure img { display: block; }
+.prose figcaption { margin-top: .5rem; color: var(--muted); font-size: .88rem; }
 .prose th, .prose td { text-align: start; padding: .5rem .75rem; border: 1px solid var(--line); }
 .prose th { background: var(--surface); }
 .prose details { padding: .45rem .85rem; border-inline-start: 3px solid var(--line); }
