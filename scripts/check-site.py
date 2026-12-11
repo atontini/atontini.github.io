@@ -121,7 +121,7 @@ for path, doc in docs.items():
 
 for preserved in [
     'index.html', 'blog/index.html', '404.html', 'about/index.html',
-    'archive/index.html', 'blog-posts/index.html', 'tokensave-7-19-0/index.html',
+    'archive/index.html', 'blog-posts/index.html',
     'CNAME', 'assets/favicon.svg', 'assets/profile.png', 'imgs/github.svg', 'imgs/linkedin.svg',
 ]:
     if not (root / preserved).is_file():

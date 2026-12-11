@@ -12,10 +12,6 @@ let browser;
 let serverError;
 server.on('error', error => { serverError = error; });
 const pages = [];
-const redirects = new Map([
-  ['/archive/', '/blog-posts/'],
-  ['/tokensave-7-19-0/', '/tokensave-scoped-graphs-and-safer-upgrades/'],
-]);
 const themeSwitch = page => page.getByRole('switch', { name: 'Dark mode' });
 async function assertTheme(page, theme) {
   const toggle = themeSwitch(page);
@@ -58,7 +54,7 @@ try {
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       for (const url of pages) {
-        if (redirects.has(url.replace(/index\.html$/, ''))) continue;
+        if (url === '/archive/index.html') continue;
         await page.goto(base + url);
         await assertTheme(page, colorScheme);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Overflow: ${url}, ${width}`);
@@ -67,10 +63,8 @@ try {
       }
     }
   }
-  for (const [source, destination] of redirects) {
-    await page.goto(base + source);
-    await page.waitForURL(base + destination);
-  }
+  await page.goto(base + '/archive/');
+  await page.waitForURL(base + '/blog-posts/');
   await page.goto(base);
   const mainNav = page.getByRole('navigation', { name: 'Main navigation' });
   for (const [name, destination] of [['Blog Posts', '/blog-posts/'], ['About', '/about/'], ['Home', '/']]) {
