@@ -30,12 +30,38 @@ However, reducing token consumption does not necessarily improve engineering pro
 
 Consider two hypothetical approaches to answering a question about a codebase.
 
-| Metric | Approach A | Approach B |
-| --- | ---: | ---: |
-| Input tokens | 10,000 | 3,000 |
-| Output tokens | 1,000 | 1,000 |
-| Initial answer | Correct | Incorrect |
-| Additional attempts | 0 | 2 |
+<table tabindex="0">
+  <caption>Comparison of two hypothetical AI coding approaches</caption>
+  <thead>
+    <tr>
+      <th scope="col">Metric</th>
+      <th scope="col">Approach A</th>
+      <th scope="col">Approach B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Input tokens</th>
+      <td>10,000</td>
+      <td>3,000</td>
+    </tr>
+    <tr>
+      <th scope="row">Output tokens</th>
+      <td>1,000</td>
+      <td>1,000</td>
+    </tr>
+    <tr>
+      <th scope="row">Initial answer</th>
+      <td>Correct</td>
+      <td>Incorrect</td>
+    </tr>
+    <tr>
+      <th scope="row">Additional attempts</th>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table>
 
 Approach B consumes fewer tokens during the initial request. However, the comparison changes once we account for additional requests, incorrect assumptions, and the time required to verify the result.
 
@@ -131,16 +157,58 @@ Rather than treating external criticism as something to defend against, I want t
 
 A useful starting point is an A/B experiment in which the same agent executes the same task with and without TokenSave.
 
-| Variable | Baseline | Experimental |
-| --- | --- | --- |
-| Repository | Same | Same |
-| Commit SHA | Same | Same |
-| Language model | Same | Same |
-| Reasoning configuration | Same | Same |
-| Agent version | Same | Same |
-| Task prompt | Same | Same |
-| Native tools | Enabled | Enabled |
-| TokenSave integration | Disabled | Enabled |
+<table tabindex="0">
+  <caption>Controlled A/B experiment configuration</caption>
+  <thead>
+    <tr>
+      <th scope="col">Variable</th>
+      <th scope="col">Baseline</th>
+      <th scope="col">Experimental</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Repository</th>
+      <td>Same</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <th scope="row">Commit SHA</th>
+      <td>Same</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <th scope="row">Language model</th>
+      <td>Same</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <th scope="row">Reasoning configuration</th>
+      <td>Same</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <th scope="row">Agent version</th>
+      <td>Same</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <th scope="row">Task prompt</th>
+      <td>Same</td>
+      <td>Same</td>
+    </tr>
+    <tr>
+      <th scope="row">Native tools</th>
+      <td>Enabled</td>
+      <td>Enabled</td>
+    </tr>
+    <tr>
+      <th scope="row">TokenSave integration</th>
+      <td>Disabled</td>
+      <td>Enabled</td>
+    </tr>
+  </tbody>
+</table>
 
 Both configurations should start from independent sessions to avoid transferring information from one execution to another.
 
@@ -160,14 +228,41 @@ A code intelligence tool should be evaluated using tasks that reflect actual sof
 
 I would divide the evaluation into several categories.
 
-| Task | Expected outcome |
-| --- | --- |
-| Symbol discovery | Locate the correct implementation |
-| Dependency analysis | Identify relevant relationships |
-| Impact analysis | Determine which components may be affected |
-| Architecture exploration | Explain interactions between subsystems |
-| Bug investigation | Identify the underlying cause of a failure |
-| Code modification | Implement a change without introducing regressions |
+<table tabindex="0">
+  <caption>Representative engineering tasks and expected outcomes</caption>
+  <thead>
+    <tr>
+      <th scope="col">Task</th>
+      <th scope="col">Expected outcome</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Symbol discovery</th>
+      <td>Locate the correct implementation</td>
+    </tr>
+    <tr>
+      <th scope="row">Dependency analysis</th>
+      <td>Identify relevant relationships</td>
+    </tr>
+    <tr>
+      <th scope="row">Impact analysis</th>
+      <td>Determine which components may be affected</td>
+    </tr>
+    <tr>
+      <th scope="row">Architecture exploration</th>
+      <td>Explain interactions between subsystems</td>
+    </tr>
+    <tr>
+      <th scope="row">Bug investigation</th>
+      <td>Identify the underlying cause of a failure</td>
+    </tr>
+    <tr>
+      <th scope="row">Code modification</th>
+      <td>Implement a change without introducing regressions</td>
+    </tr>
+  </tbody>
+</table>
 
 Each category exercises different capabilities.
 
@@ -213,17 +308,53 @@ Token consumption alone does not capture the complete cost of using an AI coding
 
 I consider the following metrics complementary.
 
-| Metric | Purpose |
-| --- | --- |
-| Task success rate | Measure correctness across executions |
-| Input tokens | Measure context consumption |
-| Output tokens | Measure generated content |
-| Reasoning tokens | Measure reasoning consumption when reported |
-| Execution time | Measure time required to complete the task |
-| Tool calls | Measure the number of external operations |
-| Financial cost | Measure actual inference expenditure |
-| Human intervention | Measure required manual supervision |
-| Regression rate | Measure unintended consequences |
+<table tabindex="0">
+  <caption>Metrics for evaluating AI coding agents</caption>
+  <thead>
+    <tr>
+      <th scope="col">Metric</th>
+      <th scope="col">Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Task success rate</th>
+      <td>Measure correctness across executions</td>
+    </tr>
+    <tr>
+      <th scope="row">Input tokens</th>
+      <td>Measure context consumption</td>
+    </tr>
+    <tr>
+      <th scope="row">Output tokens</th>
+      <td>Measure generated content</td>
+    </tr>
+    <tr>
+      <th scope="row">Reasoning tokens</th>
+      <td>Measure reasoning consumption when reported</td>
+    </tr>
+    <tr>
+      <th scope="row">Execution time</th>
+      <td>Measure time required to complete the task</td>
+    </tr>
+    <tr>
+      <th scope="row">Tool calls</th>
+      <td>Measure the number of external operations</td>
+    </tr>
+    <tr>
+      <th scope="row">Financial cost</th>
+      <td>Measure actual inference expenditure</td>
+    </tr>
+    <tr>
+      <th scope="row">Human intervention</th>
+      <td>Measure required manual supervision</td>
+    </tr>
+    <tr>
+      <th scope="row">Regression rate</th>
+      <td>Measure unintended consequences</td>
+    </tr>
+  </tbody>
+</table>
 
 One useful aggregate metric is the cost per successfully completed task.
 
