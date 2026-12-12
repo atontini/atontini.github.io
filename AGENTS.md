@@ -39,3 +39,25 @@ Apply these rules when creating or editing technical articles in this repository
 - Prefer available TokenSave MCP tools for indexed code exploration: check `tokensave_status` before relying on the graph, start with `tokensave_context`, and use `tokensave_search` for known symbols or literal text.
 - Use `tokensave_read` for source inspection and the harness's file-read mechanism for files about to be edited. Discover additional TokenSave tools through `tokensave_more` when needed.
 - If an index is missing or stale, disclose that limitation and use read-only source inspection. Do not initialize or update another repository's index unless authorized. Use ordinary filesystem tools for article content and other non-code tasks.
+
+## Blog post accessibility requirements
+
+- Do not use standard Markdown tables.
+- Use semantic HTML tables instead.
+- Every table must include tabindex="0".
+- Every table must include a descriptive caption.
+- Column headers must use scope="col".
+- Row headers must use scope="row".
+- Never use inline CSS.
+- Preserve existing accessibility validation rules.
+
+## Mandatory validation before opening a PR
+
+Run:
+
+    bundle exec jekyll build --safe
+    npm run check:html
+    npm run check:links
+    npm test
+
+Do not submit a PR until all checks pass.
